@@ -146,25 +146,63 @@ export const FacebookMessengerService = {
             const res = await fetch(`https://graph.facebook.com/${GRAPH_API_VERSION}/me?fields=id,name&access_token=${token}`);
             const data = await res.json();
 
-            if (data.error) {
+            if (!data.error) {
                 return {
                     configured: true,
-                    connected: false,
+                    connected: true,
+                    pageId: data.id,
+                    pageName: data.name,
                     hasAppSecret: !!appSecret,
-                    hasVerifyToken: !!verifyToken,
-                    error: data.error.message,
-                    errorCode: data.error.code,
-                    errorSubcode: data.error.error_subcode
+                    hasVerifyToken: !!verifyToken
                 };
+            }
+
+            // Fallback for Page tokens that have pages_messaging but lack pages_read_engagement (code 100)
+            if (data.error.code === 100) {
+                const debugRes = await fetch(
+                    `https://graph.facebook.com/${GRAPH_API_VERSION}/debug_token?input_token=${encodeURIComponent(token)}&access_token=${encodeURIComponent(token)}`
+                );
+                const debugData = await debugRes.json();
+                const tokenInfo = debugData?.data;
+
+                if (tokenInfo?.is_valid && tokenInfo?.scopes?.includes('pages_messaging')) {
+                    return {
+                        configured: true,
+                        connected: true,
+                        pageId: tokenInfo.profile_id || null,
+                        pageName: process.env.FACEBOOK_PAGE_NAME?.trim() || 'Facebook Page (Messenger)',
+                        scopes: tokenInfo.scopes,
+                        hasAppSecret: !!appSecret,
+                        hasVerifyToken: !!verifyToken
+                    };
+                }
+
+                // Secondary fallback: verify pages_messaging directly via /me/conversations
+                const convRes = await fetch(
+                    `https://graph.facebook.com/${GRAPH_API_VERSION}/me/conversations?fields=id&limit=1&access_token=${token}`
+                );
+                const convData = await convRes.json();
+
+                if (!convData.error) {
+                    return {
+                        configured: true,
+                        connected: true,
+                        pageId: tokenInfo?.profile_id || null,
+                        pageName: process.env.FACEBOOK_PAGE_NAME?.trim() || 'Facebook Page (Messenger)',
+                        hasAppSecret: !!appSecret,
+                        hasVerifyToken: !!verifyToken
+                    };
+                }
             }
 
             return {
                 configured: true,
-                connected: true,
-                pageId: data.id,
-                pageName: data.name,
+                connected: false,
                 hasAppSecret: !!appSecret,
-                hasVerifyToken: !!verifyToken
+                hasVerifyToken: !!verifyToken,
+                error: data.error.message,
+                errorCode: data.error.code,
+                errorSubcode: data.error.error_subcode
             };
         } catch (e) {
             return {
