@@ -27,9 +27,8 @@ export const config = {
     },
 
     // Stable role IDs (user_roles.role_id) treated as administrators.
-    // Never match on display names ("Admin", "Super Administrator", ...).
     roles: {
-        adminRoleIds: ['MANAGER', 'SUPER_ADMIN'],
+        adminRoleIds: ['MANAGER', 'SUPER_ADMIN', 'EDUGATE_SUPER_ADMIN', 'EDUGATE_ADMIN', 'ADMIN'],
     },
 
     // Module 11 — Notifications. The worker endpoint is disabled (503) unless
@@ -44,9 +43,11 @@ export const config = {
         retryMaxSeconds: 3600,
     },
 
-    // Messenger webhook signature verification (X-Hub-Signature-256)
+    // Messenger webhook signature verification (X-Hub-Signature-256) & API credentials
     facebook: {
         appSecret: process.env.FACEBOOK_APP_SECRET || null,
+        pageAccessToken: process.env.FACEBOOK_PAGE_ACCESS_TOKEN || null,
+        verifyToken: process.env.FACEBOOK_VERIFY_TOKEN || null,
     },
 
     // WhatsApp Cloud API & Webhook verification
@@ -64,5 +65,3 @@ export const config = {
         appPassword: process.env.GMAIL_APP_PASSWORD || '',
     },
 };
-
-

@@ -3,12 +3,14 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import useAuth from '../hooks/Auth/useAuth';
 import MainLayout from '../layout/MainLayout';
 import LoginPage from '../pages/Auth/LoginPage';
+import ResetPasswordPage from '../pages/Auth/ResetPasswordPage';
 import ProfilePage from '../pages/Auth/ProfilePage';
 import RolesManagement from '../pages/Admin/RolesManagement';
 import UsersManagement from '../pages/Admin/UsersManagement';
 import BranchesManagement from '../pages/Admin/BranchesManagement';
 import ClientsManagement from '../pages/Admin/ClientsManagement';
 import StudentPipeline from '../pages/Admin/StudentPipeline';
+import StudentJourneyPage from '../pages/StudentJourney/StudentJourneyPage';
 import ConversationsPage from '../pages/Conversation/ConversationsPage';
 import MediaManagement from '../pages/Media/MediaManagement';
 import GoogleCallback from '../pages/Media/GoogleCallback';
@@ -16,6 +18,8 @@ import DashboardPage from '../pages/Dashboard/DashboardPage';
 import { getUserRole } from '../utils/roleUtils';
 import EventManagement from '../pages/Admin/EventManagement';
 import NotificationsPage from '../pages/Notifications/NotificationsPage';
+import ReferrersManagement from '../pages/Admin/ReferrersManagement';
+import ReferralSettings from '../pages/Admin/ReferralSettings';
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuth();
@@ -29,6 +33,15 @@ function SuperAdminRoute({ children }) {
   const { user } = useAuth();
   const role = getUserRole(user);
   if (role !== 'SUPER_ADMIN') {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return children;
+}
+
+function AdminRoute({ children }) {
+  const { user } = useAuth();
+  const role = getUserRole(user);
+  if (role !== 'SUPER_ADMIN' && role !== 'ADMIN') {
     return <Navigate to="/dashboard" replace />;
   }
   return children;
@@ -53,6 +66,10 @@ function AppRoutes() {
             <LoginPage />
           </PublicRoute>
         }
+      />
+      <Route
+        path="/reset-password"
+        element={<ResetPasswordPage />}
       />
 
       {/* Protected Routes */}
@@ -127,6 +144,32 @@ function AppRoutes() {
         }
       />
       <Route
+        path="/student-journey"
+        element={
+          <ProtectedRoute>
+            <StudentJourneyPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/referrers"
+        element={
+          <ProtectedRoute>
+            <ReferrersManagement />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/referral-settings"
+        element={
+          <ProtectedRoute>
+            <AdminRoute>
+              <ReferralSettings />
+            </AdminRoute>
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/conversations"
         element={
           <ProtectedRoute>
@@ -146,9 +189,7 @@ function AppRoutes() {
         path="/media"
         element={
           <ProtectedRoute>
-            <SuperAdminRoute>
-              <MediaManagement />
-            </SuperAdminRoute>
+            <MediaManagement />
           </ProtectedRoute>
         }
       />
@@ -156,9 +197,7 @@ function AppRoutes() {
         path="/media/google/callback"
         element={
           <ProtectedRoute>
-            <SuperAdminRoute>
-              <GoogleCallback />
-            </SuperAdminRoute>
+            <GoogleCallback />
           </ProtectedRoute>
         }
       />
@@ -196,16 +235,7 @@ function AppRoutes() {
       />
       <Route
         path="/settings"
-        element={
-          <ProtectedRoute>
-            <SuperAdminRoute>
-              <div className="p-6 bg-white rounded-2xl border border-slate-200 shadow-2xs text-center">
-                <h2 className="text-lg font-bold text-slate-800">System Settings</h2>
-                <p className="text-slate-500 text-xs mt-1">Configure CRM global preferences.</p>
-              </div>
-            </SuperAdminRoute>
-          </ProtectedRoute>
-        }
+        element={<Navigate to="/dashboard" replace />}
       />
 
       {/* Fallback to root / login */}

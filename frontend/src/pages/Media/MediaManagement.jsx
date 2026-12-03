@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import useMedia from '../../hooks/Media/useMedia';
 import UploadMediaModal from '../../components/Modals/Media/UploadMediaModal';
+import MediaDeleteModal from '../../components/Modals/Media/MediaDeleteModal';
 import StudentMediaView from './StudentMediaView';
 import { COLORS } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
@@ -133,6 +134,8 @@ export default function MediaManagement() {
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [activeTab, setActiveTab] = useState('all'); // 'all' or 'student'
+  const [mediaToDelete, setMediaToDelete] = useState(null);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const hasActiveFilters = Boolean(mimeFilter || dateFrom || dateTo || providerFilter || uploadedByFilter);
 
@@ -159,14 +162,9 @@ export default function MediaManagement() {
       {/* Clean Corporate Page Header */}
       <div className="p-4 sm:p-5 bg-white rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
               Media & Storage Vault
             </h1>
-            <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-              {totalCount} Total Files
-            </span>
-          </div>
           <p className="text-xs sm:text-sm text-slate-500 mt-1 font-normal">
             Manage student application attachments, transcripts, passports, and system media.
           </p>
@@ -354,19 +352,6 @@ export default function MediaManagement() {
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className={TYPOGRAPHY.label}>Storage Provider</label>
-                <select
-                  value={providerFilter}
-                  onChange={(e) => setProviderFilter(e.target.value)}
-                  className="px-3 py-1.5 border border-blue-200 bg-white rounded-xl text-xs font-medium text-slate-700 hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100 cursor-pointer"
-                >
-                  <option value="">All Providers</option>
-                  <option value="supabase">Supabase</option>
-                  <option value="google_drive">Google Drive</option>
-                </select>
-              </div>
-
-              <div className="flex flex-col gap-1">
                 <label className={TYPOGRAPHY.label}>Uploader ID</label>
                 <input
                   type="number"
@@ -426,7 +411,6 @@ export default function MediaManagement() {
                     >
                       <th className="py-3.5 px-4">File</th>
                       <th className="py-3.5 px-4">Type</th>
-                      <th className="py-3.5 px-4">Provider</th>
                       <th className="py-3.5 px-4">Size</th>
                       <th className="py-3.5 px-4">Uploaded By</th>
                       <th className="py-3.5 px-4">Date</th>
@@ -465,26 +449,6 @@ export default function MediaManagement() {
                             </span>
                           </td>
 
-                          {/* Storage Provider */}
-                          <td className="py-3.5 px-4">
-                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border ${
-                              m.provider === 'google_drive'
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                : 'bg-slate-100 text-slate-600 border-slate-200'
-                            }`}>
-                              {m.provider === 'google_drive' ? (
-                                <>
-                                  <Cloud className="w-3 h-3 text-emerald-600" />
-                                  Drive
-                                </>
-                              ) : (
-                                <>
-                                  <Server className="w-3 h-3 text-slate-500" />
-                                  Supabase
-                                </>
-                              )}
-                            </span>
-                          </td>
 
                           {/* File Size */}
                           <td className="py-3.5 px-4 font-mono font-semibold text-slate-700 text-xs">
@@ -532,7 +496,10 @@ export default function MediaManagement() {
                                 <ExternalLink className="w-3.5 h-3.5" />
                               </button>
                               <button
-                                onClick={() => deleteMedia(m.media_id, m.provider)}
+                                onClick={() => {
+                                  setMediaToDelete(m);
+                                  setIsDeleteModalOpen(true);
+                                }}
                                 className="p-2 rounded-xl border border-slate-200 bg-white text-slate-500 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50/50 transition-all shadow-xs cursor-pointer"
                                 title="Delete File"
                               >
@@ -599,6 +566,19 @@ export default function MediaManagement() {
         isStudentMode={activeTab === 'student'}
         onClose={() => setIsUploadOpen(false)}
         onUpload={uploadMedia}
+      />
+
+      {/* Delete Confirmation Modal with Admin Password Verification */}
+      <MediaDeleteModal
+        isOpen={isDeleteModalOpen}
+        media={mediaToDelete}
+        onClose={() => {
+          setIsDeleteModalOpen(false);
+          setMediaToDelete(null);
+        }}
+        onConfirm={async (media) => {
+          await deleteMedia(media.media_id, media.provider);
+        }}
       />
     </div>
   );

@@ -1,4 +1,5 @@
 import { userService } from '../services/UsersService.js';
+import { config } from '../config/index.js';
 
 export const usersController = {
     async getAll(req, res, next) {
@@ -57,7 +58,16 @@ export const usersController = {
         try {
             const { branch_id, name, email, password_hash, password, role_id, status, created_by } = req.body;
             const finalPasswordHash = password_hash || password || 'hashed_password_123';
-            const newUser = await userService.createUser({ branch_id, name, email, password_hash: finalPasswordHash, role_id, status, created_by });
+            const newUser = await userService.createUser({
+                branch_id,
+                name,
+                email,
+                password: password || password_hash,
+                password_hash: finalPasswordHash,
+                role_id,
+                status,
+                created_by
+            });
             res.status(201).json({
                 status: 'success',
                 message: 'User created successfully',
@@ -76,7 +86,34 @@ export const usersController = {
                     message: 'Field "user_id" is required in request body.',
                 });
             }
-            const updatePayload = { branch_id, name, email, role_id, status };
+
+            // Only administrators are allowed to change user roles or account status
+            let finalRoleId = role_id;
+            let finalStatus = status;
+
+            if (req.user) {
+                const requesterRole = String(req.user.role_id || req.user.role || '').toUpperCase();
+                const isRequesterAdmin = config.roles.adminRoleIds.some(
+                    (adminRole) => requesterRole.includes(adminRole.toUpperCase()) || requesterRole.endsWith('ADMIN')
+                );
+
+                if (!isRequesterAdmin) {
+                    const existingUser = await userService.getUserById(user_id);
+                    if (existingUser) {
+                        if (role_id !== undefined && String(role_id) !== String(existingUser.role_id)) {
+                            return res.status(403).json({
+                                status: 'error',
+                                message: 'Access denied: Only administrators can modify user roles.',
+                            });
+                        }
+                        // Non-admins retain their existing role and status
+                        finalRoleId = existingUser.role_id;
+                        finalStatus = existingUser.status;
+                    }
+                }
+            }
+
+            const updatePayload = { branch_id, name, email, role_id: finalRoleId, status: finalStatus };
             const finalPassword = password_hash !== undefined ? password_hash : password;
             if (finalPassword !== undefined) {
                 updatePayload.password_hash = finalPassword;
@@ -113,11 +150,11 @@ export const usersController = {
 
     async findUsersByBranch(req, res, next) {
         try {
-            const { branch_id } = req.body;
+            const branch_id = req.query.branch_id || req.body?.branch_id;
             if (!branch_id) {
                 return res.status(400).json({
                     status: 'error',
-                    message: 'Field "branch_id" is required in request body.',
+                    message: 'Field "branch_id" is required in query or request body.',
                 });
             }
 

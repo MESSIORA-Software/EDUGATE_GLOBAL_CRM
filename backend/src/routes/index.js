@@ -14,7 +14,9 @@ import MediaRoutes from './MediaRoutes.js';
 import CalendarRoutes from './CalendarRoutes.js';
 import NotificationRoutes from './NotificationRoutes.js';
 import InternalNotificationRoutes from './InternalNotificationRoutes.js';
-
+import ReferrerRoutes from './ReferrerRoutes.js';
+import StudentDocumentRoutes from './StudentDocumentRoutes.js';
+import StudentJourneyRoutes from './StudentJourneyRoutes.js';
 
 const router = Router();
 
@@ -43,5 +45,9 @@ router.use('/media', MediaRoutes);
 router.use('/calendar', CalendarRoutes);
 router.use('/notifications', NotificationRoutes);
 router.use('/internal/notifications', InternalNotificationRoutes);
+router.use('/referrers', ReferrerRoutes);
+router.use('/referrals', ReferrerRoutes);
+router.use('/student-documents', StudentDocumentRoutes);
+router.use('/student-journey', StudentJourneyRoutes);
 
 export default router;

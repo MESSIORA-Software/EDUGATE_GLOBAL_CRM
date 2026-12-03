@@ -21,6 +21,9 @@ const request = (method, url, options = {}) => axios.request({
 });
 
 const getConversations = (filters = {}) => request('get', '/conversations', { params: filters });
+const getClientConversations = (clientId) => request('get', `/conversations/client/${clientId}`);
+const getOrCreateClientConversation = (clientId, channel) =>
+  request('post', `/conversations/client/${clientId}/get-or-create`, { data: { channel } });
 const getConversationDetails = (id) => request('get', `/conversations/${id}`);
 const getMessages = (id) => request('get', `/conversations/${id}/messages`);
 const sendMessage = (id, messageData) => request('post', `/conversations/${id}/messages`, { data: messageData });
@@ -41,6 +44,8 @@ const disconnectWhatsApp = () => request('post', '/conversations/whatsapp/discon
 const getEmailStatus = () => request('get', '/conversations/email/status');
 const syncEmails = () => request('post', '/conversations/email/sync');
 
+const getMessengerStatus = () => request('get', '/conversations/messenger/status');
+
 const createOpportunityFromConversation = (id, data) => request('post', `/conversations/${id}/opportunity`, { data });
 const getOpportunityStatuses = () => request('get', '/oppertunity-status/getalloppertunitystatuses');
 const getUsersByRole = (roleId = 'STAFF') => request('get', `/users/role/${encodeURIComponent(roleId)}`);
@@ -48,6 +53,8 @@ const getStaffUsers = () => getUsersByRole('STAFF');
 
 export default {
   getConversations,
+  getClientConversations,
+  getOrCreateClientConversation,
   getConversationDetails,
   getMessages,
   sendMessage,
@@ -57,6 +64,7 @@ export default {
   disconnectWhatsApp,
   getEmailStatus,
   syncEmails,
+  getMessengerStatus,
   createOpportunityFromConversation,
   getOpportunityStatuses,
   getUsersByRole,

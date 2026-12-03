@@ -61,7 +61,50 @@ const viewMyProfile = async (token) => {
   return await response.json();
 };
 
+const verifyPassword = async (password, email) => {
+  const authToken = localStorage.getItem('token');
+
+  const response = await fetch(`${BASE_URL}/auth/verify-password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+    },
+    body: JSON.stringify({ password, email }),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.message || errorData.error || 'Incorrect password.');
+  }
+
+  return await response.json();
+};
+
+const changePassword = async ({ email, currentPassword, newPassword }) => {
+  const authToken = localStorage.getItem('token');
+
+  const response = await fetch(`${BASE_URL}/auth/reset-password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+    },
+    body: JSON.stringify({ email, currentPassword, newPassword }),
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.message || data.error || 'Failed to change password.');
+  }
+
+  return data;
+};
+
 export default {
   login,
   viewMyProfile,
+  verifyPassword,
+  changePassword,
 };

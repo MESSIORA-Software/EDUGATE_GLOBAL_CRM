@@ -9,6 +9,9 @@ export default function usePipeline() {
   const { user } = useAuth();
   const userRole = getUserRole(user);
   const isSuperAdmin = userRole === 'SUPER_ADMIN' || userRole === 'ADMIN';
+  const isStaff = userRole === 'STAFF';
+  const canManagePipeline = isSuperAdmin;
+  const canAssignStaff = isSuperAdmin;
 
   const {
     statuses = [],
@@ -43,8 +46,15 @@ export default function usePipeline() {
   // Toast
   const [toast, setToast] = useState(null);
 
-  const showToast = useCallback((message, type = 'success') => {
-    setToast({ message, type });
+  const showToast = useCallback((msgOrObj, type = 'success') => {
+    if (typeof msgOrObj === 'object' && msgOrObj !== null) {
+      setToast({
+        message: typeof msgOrObj.message === 'string' ? msgOrObj.message : String(msgOrObj.message || ''),
+        type: msgOrObj.type || 'success',
+      });
+    } else {
+      setToast({ message: String(msgOrObj || ''), type });
+    }
     setTimeout(() => setToast(null), 3500);
   }, []);
 
@@ -107,7 +117,10 @@ export default function usePipeline() {
     if (opp.status_id === targetStatusId) return;
 
     const targetStatus = statuses.find((s) => s.status_id === targetStatusId);
-    const res = await dispatch(moveOpportunityStatus(opp.opportunity_id, opp.client_id, targetStatusId));
+    const staffId = opp.assigned_staff_id ?? opp.staff?.user_id ?? opp.staff?.id ?? null;
+    const res = await dispatch(
+      moveOpportunityStatus(opp.opportunity_id, opp.client_id, targetStatusId, staffId, opp.note_id)
+    );
 
     if (res?.success) {
       const studentName = opp.client?.name || `Student #${opp.client_id}`;
@@ -123,8 +136,19 @@ export default function usePipeline() {
     if (opportunity.status_id === targetStatusId) return;
 
     const targetStatus = statuses.find((s) => s.status_id === targetStatusId);
+    const staffId =
+      opportunity.assigned_staff_id ??
+      opportunity.staff?.user_id ??
+      opportunity.staff?.id ??
+      null;
     const res = await dispatch(
-      moveOpportunityStatus(opportunity.opportunity_id, opportunity.client_id, targetStatusId)
+      moveOpportunityStatus(
+        opportunity.opportunity_id,
+        opportunity.client_id,
+        targetStatusId,
+        staffId,
+        opportunity.note_id
+      )
     );
 
     if (res?.success) {
@@ -228,5 +252,12 @@ export default function usePipeline() {
     toast,
     showToast,
     handleRefresh,
+
+    user,
+    userRole,
+    isSuperAdmin,
+    isStaff,
+    canManagePipeline,
+    canAssignStaff,
   };
 }
