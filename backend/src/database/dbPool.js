@@ -22,8 +22,12 @@ export function getSanitizedDatabaseUrl(url = process.env.DATABASE_URL) {
   return protocol + encodeURIComponent(decodeURIComponent(user)) + ':' + encodeURIComponent(decodeURIComponent(pass)) + '@' + host;
 }
 
+const sanitizedUrl = getSanitizedDatabaseUrl(process.env.DATABASE_URL);
+const isSupabaseHost = sanitizedUrl && sanitizedUrl.includes('supabase.');
+
 export const pool = new pg.Pool({
-  connectionString: getSanitizedDatabaseUrl(process.env.DATABASE_URL),
+  connectionString: sanitizedUrl,
+  ssl: isSupabaseHost ? { rejectUnauthorized: false } : undefined,
   max: 10,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 10000,

@@ -13,8 +13,8 @@ export default function useAuth() {
   );
 
   // Form states for login
-  const [email, setEmail] = useState('kamal@example.com');
-  const [password, setPassword] = useState('1234');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [localError, setLocalError] = useState('');
 
