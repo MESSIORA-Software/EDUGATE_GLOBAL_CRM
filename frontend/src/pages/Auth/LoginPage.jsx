@@ -156,20 +156,6 @@ export default function LoginPage() {
               Sign In
             </Button>
           </form>
-
-          {/* Demo Hint */}
-          <div
-            style={{
-              backgroundColor: COLORS.background,
-              borderColor: COLORS.border,
-            }}
-            className="mt-6 p-3 rounded-xl border text-[11px] text-slate-500 text-center"
-          >
-            <span className="font-semibold text-slate-700">Default Demo Account:</span>
-            <div className="mt-0.5 text-slate-500 font-mono text-[10px]">
-              kamal@example.com / 1234
-            </div>
-          </div>
         </div>
       </div>
     </div>
