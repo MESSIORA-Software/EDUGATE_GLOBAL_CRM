@@ -20,6 +20,7 @@ import EventManagement from '../pages/Admin/EventManagement';
 import NotificationsPage from '../pages/Notifications/NotificationsPage';
 import ReferrersManagement from '../pages/Admin/ReferrersManagement';
 import ReferralSettings from '../pages/Admin/ReferralSettings';
+import PrivacyPolicyPage from '../pages/Public/PrivacyPolicyPage';
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuth();
@@ -70,6 +71,14 @@ function AppRoutes() {
       <Route
         path="/reset-password"
         element={<ResetPasswordPage />}
+      />
+      <Route
+        path="/privacy-policy"
+        element={<PrivacyPolicyPage />}
+      />
+      <Route
+        path="/data-deletion"
+        element={<PrivacyPolicyPage />}
       />
 
       {/* Protected Routes */}
